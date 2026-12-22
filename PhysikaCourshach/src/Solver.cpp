@@ -255,6 +255,7 @@ void Solver::integrate(Rope& rope, float gravityPx, float damping, float h) cons
 
 		node.previousPosition = node.position;
 		node.position += node.velocity * h;
+
 	}
 }
 

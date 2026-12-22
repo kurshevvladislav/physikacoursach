@@ -5,9 +5,6 @@
 
 #include "Collision.h"
 
-// Доска домика — жёсткая палка-капсула (как перекладина): два конца-материальные
-// точки, связанные жёстким стержнем длины length; столкновения считаются по
-// капсуле радиуса halfThickness.
 struct PlankBody {
 	sf::Vector2f a{}, b{};                  // концы (центры закруглений)
 	sf::Vector2f prevA{}, prevB{};          // положения на прошлом подшаге
@@ -19,7 +16,6 @@ struct PlankBody {
 	int colorIndex = 0;                     // оттенок дерева
 };
 
-// Круглая «свинья» — свободное тело-круг.
 struct PigBody {
 	sf::Vector2f position{};
 	sf::Vector2f prevPosition{};
@@ -29,10 +25,6 @@ struct PigBody {
 	float invMass = 0.0f;
 };
 
-// Домик из досок и свинок для сцены «Рогатка» (пародия на Angry Birds).
-// Тела считаются методом PBD: позиционные контакты на подшагах (доска-доска,
-// свинья-доска, свинья-свинья, пол/стены, шар) и импульсы отскока/трения при
-// пересчёте скоростей. Вызывается из Solver на каждом подшаге.
 class House {
 public:
 	House();
@@ -44,18 +36,10 @@ public:
 		int colorIndex = 0);
 	void addPig(sf::Vector2f center, float radius, float massKg);
 
-	// Гравитация, демпфирование и предсказание положений (начало подшага).
 	void integrate(float gravityPx, float damping, float h);
-	// Позиционные контакты: пол/стены, доска-доска (с трением), свинья-доска,
-	// свинья-свинья, длины досок.
 	void solveContacts(const CollisionScene& scene, float friction);
-	// Контакт шара с досками и свиньями. ballInvMass = 0 — шар кинематический
-	// (его ведёт мышь), тогда сдвигаются только доски и свиньи.
 	void solveBall(sf::Vector2f& ballPos, float ballRadius, float ballInvMass);
-	// Ведёт кинематический шар по отрезку from -> to малыми шагами, раздвигая тела.
 	void sweepKinematicBall(sf::Vector2f from, sf::Vector2f to, float ballRadius);
-	// Скорости после подшага, импульсы отскока и трения; меняет скорость
-	// свободного шара (если он передан).
 	void finishSubstep(float h, float restitution, float friction,
 		LooseBall* ball, sf::Vector2f ballPredictedVelocity);
 
@@ -67,20 +51,18 @@ public:
 private:
 	void solveLengths();
 
-	// Контакт шара с телом (для импульсов в finishSubstep).
 	struct BallContact {
-		int kind = 0;            // 0 — доска, 1 — свинья
+		int kind = 0;            
 		int index = 0;
-		float t = 0.0f;          // положение точки контакта на доске (0..1)
-		sf::Vector2f normal{};   // нормаль от тела к шару
+		float t = 0.0f;          
+		sf::Vector2f normal{};   
 	};
 
 	std::vector<PlankBody> planks;
 	std::vector<PigBody> pigs;
-	sf::Texture pigTexture;          // pig.png из assets
+	sf::Texture pigTexture;
 	bool pigTextureLoaded = false;
 
-	// Нормали контактов со статикой (пол/стены) за последний проход.
 	std::vector<sf::Vector2f> endNormalA;
 	std::vector<sf::Vector2f> endNormalB;
 	std::vector<sf::Vector2f> pigNormal;
