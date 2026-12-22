@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="PhysikaCourshach/PhysikaCourshach.vcxproj" Id="6ab95e6c-467b-4556-b605-21c4efa71bda" />
+</Solution>
